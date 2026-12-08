@@ -23,6 +23,7 @@ label{display:block;font-size:13px;font-weight:700;color:#334563;margin:14px 0 8
 <div aria-live="polite" class="summary">
 <div class="line"><span>Sale Offer Status</span><strong id="offerStatus">No active sale offer at this time</strong></div>
 <div class="line"><span>Configured Sale Quantity</span><strong id="availableDisplay">Loading sale settings…</strong></div>
+<div class="line"><span>Remaining Sale Quantity</span><strong id="remainingDisplay">Loading sale settings…</strong></div>
 <div class="line"><span>Price per NOVA <span class="lock">🔒</span></span><strong id="unitPrice">Awaiting sale activation</strong></div>
 </div>
 <label for="amount">Enter the amount of NOVA you want to buy</label><div class="amount-wrap"><input aria-describedby="amountHelp" autocomplete="off" id="amount" inputmode="decimal" type="text" value="1000"/><span class="unit">NOVA</span></div>
@@ -80,12 +81,14 @@ function update(){
  if(apiState==='loading'){
   setStatus('Loading live configuration…');
   $('availableDisplay').textContent='Loading…';
+  $('remainingDisplay').textContent='Loading…';
   $('unitPrice').textContent='Loading…';
   $('total').textContent='Waiting for the configured price';
   $('buyNotice').textContent='Loading the latest sale configuration from the founder panel. Purchases, wallet connection, payment approval, and token transfers remain disabled.';
  }else if(apiState==='error'||!saleConfig){
   setStatus('Live configuration unavailable');
   $('availableDisplay').textContent='Not available';
+  $('remainingDisplay').textContent='Not available';
   $('unitPrice').textContent='Not available';
   $('total').textContent='Unavailable until the sale settings load';
   $('buyNotice').textContent='The live sale configuration could not be loaded. Please try refreshing this page. Purchases, wallet connection, payment approval, and token transfers remain disabled.';
@@ -98,18 +101,20 @@ function update(){
   if(!configValid){
    setStatus('Configuration data incomplete');
    $('availableDisplay').textContent='Not available';
+  $('remainingDisplay').textContent='Not available';
    $('unitPrice').textContent='Not available';
    $('total').textContent='Unavailable until valid settings are published';
   }else{
    setStatus((active?'Active':'Stopped')+' — '+source+' source; configuration only');
    $('availableDisplay').textContent=fmtFixed(configuredQty,18,18)+' NOVA (configured)';
+   $('remainingDisplay').textContent=fmtFixed(configuredQty,18,18)+' NOVA';
    $('unitPrice').textContent=fmtFixed(price,6,6)+' USDT / NOVA';
    if(valid){
     const usdtMicros=(qty*price+(DEC/2n))/DEC;
     $('total').textContent=fmtFixed(usdtMicros,6,6)+' USDT (preview)';
    }else $('total').textContent='Enter a valid NOVA amount';
   }
-  $('buyNotice').textContent='Founder-panel settings loaded. The displayed quantity is the configured sale quantity, not a remaining balance. This page is configuration-only: purchases, wallet connection, payment approval, and token transfers remain disabled.';
+  $('buyNotice').textContent='Founder-panel settings loaded. Configured Sale Quantity is the original quantity set for this offer. Remaining Sale Quantity currently starts at the same amount; it will decrease only after verified successful on-chain purchases are connected. This page is configuration-only: purchases, wallet connection, payment approval, and token transfers remain disabled.';
  }
  const invalid=!valid;
  $('error').textContent=invalid?'The NOVA amount must be greater than zero and may have up to 18 decimal places.':'';
