@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA Logo Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      text-align: center;
+      padding: 40px 15px;
+    }
+    .card {
+      background: white;
+      max-width: 430px;
+      margin: auto;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 3px 15px #0001;
+    }
+    img {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      margin: 15px;
+    }
+    button {
+      background: #176b45;
+      color: white;
+      border: 0;
+      padding: 14px 22px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #status {
+      margin-top: 20px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>NOVA (NVA)</h2>
+
+  <img
+    src="https://raw.githubusercontent.com/nova211405/nova-image-test/main/assets/NOVA-Logo.png"
+    alt="NOVA Logo"
+  >
+
+  <p>BNB Smart Chain</p>
+  <p>Contract: 0x3543...27b51</p>
+
+  <button onclick="addNOVA()">
+    Add NOVA to Rabby Wallet
+  </button>
+
+  <div id="status"></div>
+</div>
+
+<script>
+async function addNOVA() {
+  const status = document.getElementById("status");
+
+  try {
+    let provider = window.ethereum;
+
+    if (provider && provider.providers) {
+      provider = provider.providers.find(p => p.isRabby) || provider;
+    }
+
+    if (!provider) {
+      status.innerText =
+        "Rabby Wallet was not detected. Open this page in Microsoft Edge.";
+      return;
+    }
+
+    const chainId = await provider.request({
+      method: "eth_chainId"
+    });
+
+    if (chainId !== "0x38") {
+      status.innerText =
+        "Please switch Rabby to BNB Smart Chain Mainnet, then try again.";
+      return;
+    }
+
+    const result = await provider.request({
+      method: "wallet_watchAsset",
+      params: {
+        type: "ERC20",
+        options: {
+          address: "0x3543D33d0E626bFafcb8c9392105c20E1B227b51",
+          symbol: "NVA",
+          decimals: 18,
+          image: "https://raw.githubusercontent.com/nova211405/nova-image-test/main/assets/NOVA-Logo.png"
+        }
+      }
+    });
+
+    status.innerText = result
+      ? "NOVA logo request accepted by wallet."
+      : "Wallet did not accept the request.";
+
+  } catch (error) {
+    status.innerText = "Error: " + error.message;
+  }
+}
+</script>
+
+</body>
+</html>
