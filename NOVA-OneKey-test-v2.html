@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آزمایش اتصال NOVA به OneKey</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;background:#f5f5f7;color:#171717;margin:0;padding:28px;line-height:1.9}
+main{max-width:720px;margin:auto;background:white;border-radius:18px;padding:24px;box-shadow:0 4px 24px #0001;text-align:center}
+img{width:150px;height:150px;object-fit:contain;margin:8px auto}
+button{display:block;width:100%;max-width:440px;margin:14px auto;padding:14px;border:0;border-radius:12px;background:#171717;color:white;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5}
+#out{margin-top:20px;padding:14px;background:#f0f0f3;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:right}
+.small{font-size:13px;color:#555}
+</style>
+</head>
+<body>
+<main>
+<h2>بررسی اتصال NOVA به کیف پول OneKey</h2>
+<img src="https://raw.githubusercontent.com/nova211405/nova-image-test/main/logo.png" alt="NOVA">
+<p><b>NOVA (NVA) — BNB Smart Chain</b></p>
+<p class="small">این صفحه فقط کیف پول و شناسه شبکه را بررسی می‌کند. هیچ خرید، انتقال یا تأیید خرج‌کردنی انجام نمی‌دهد.</p>
+<button id="check">۱. شناسایی OneKey و بررسی شبکه</button>
+<button id="switch" disabled>۲. درخواست تغییر به BNB Smart Chain (فقط تغییر شبکه)</button>
+<div id="out">ابتدا دکمه اول را بزنید.</div>
+</main>
+<script>
+let provider = null;
+let detectedInfo = "";
+const out = document.getElementById('out');
+const checkBtn = document.getElementById('check');
+const switchBtn = document.getElementById('switch');
+
+function show(s){out.textContent=s;}
+function collectProvider(e){
+  const d=e.detail;
+  if(d && d.info && d.info.rdns === 'so.onekey.app.wallet' && d.provider){
+    provider=d.provider;
+    detectedInfo = (d.info.name || 'OneKey') + ' — ' + d.info.rdns;
+  }
+}
+window.addEventListener('eip6963:announceProvider', collectProvider);
+
+checkBtn.addEventListener('click', async()=>{
+  provider=null;
+  switchBtn.disabled=true;
+  show('در حال جست‌وجوی کیف پول OneKey…');
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+  await new Promise(r=>setTimeout(r,700));
+  if(!provider && window.$onekey && window.$onekey.ethereum){
+    provider=window.$onekey.ethereum;
+    detectedInfo='OneKey direct provider (fallback)';
+  }
+  if(!provider){
+    show('OneKey در این صفحه شناسایی نشد.\n\nاگر صفحه را با آدرس file:// باز کرده‌اید، ممکن است افزونه به این نوع صفحه تزریق نشود. فعلاً تنظیمات کیف پول را تغییر ندهید.');
+    return;
+  }
+  try{
+    const chainId=await provider.request({method:'eth_chainId'});
+    const accounts=await provider.request({method:'eth_accounts'});
+    show('کیف پول شناسایی شد: '+detectedInfo+
+      '\nشناسه شبکه فعلی: '+chainId+
+      '\nشبکه صحیح BNB Smart Chain: 0x38 (عدد 56)'+
+      '\nحساب متصل: '+(accounts && accounts.length ? accounts[0] : 'هنوز حسابی به این صفحه متصل نشده است')+
+      '\n\nاگر شناسه فعلی 0x38 نیست، دکمه دوم فقط درخواست تغییر شبکه را به کیف پول می‌فرستد.');
+    switchBtn.disabled=false;
+  }catch(err){
+    show('خطا هنگام خواندن اطلاعات کیف پول:\n'+(err && err.message ? err.message : String(err)));
+  }
+});
+
+switchBtn.addEventListener('click',async()=>{
+  if(!provider){show('ابتدا کیف پول را شناسایی کنید.');return;}
+  try{
+    await provider.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x38'}]});
+    const chainId=await provider.request({method:'eth_chainId'});
+    show('درخواست تغییر شبکه انجام شد.\nشناسه شبکه فعلی پس از درخواست: '+chainId+
+      '\nشناسه مورد انتظار: 0x38\n\nاگر پنجره OneKey باز شد، فقط درخواست تغییر شبکه را بررسی کنید؛ هیچ تراکنش یا مجوز خرج‌کردنی را تأیید نکنید.');
+  }catch(err){
+    show('درخواست تغییر شبکه انجام نشد یا رد شد:\n'+(err && err.message ? err.message : String(err))+
+      '\n\nهیچ تراکنشی ارسال نشده است.');
+  }
+});
+</script>
+</body>
+</html>
