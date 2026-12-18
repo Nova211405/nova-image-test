@@ -38,7 +38,8 @@ https://nova211405.github.io/nova-image-test/
 ## Official Logo
 
 The official NOVA logo is publicly hosted on IPFS.
-
+- **Official Logo (SVG 32x32):**
+  https://nova211405.github.io/nova-image-test/assets/NOVA-Logo-32x32.svg
 **IPFS URI:**
 
 `ipfs://bafkreihw3ehsdwupiq465z6v4oqhhbgva57woev67s454fg7iivs5nesgq`
