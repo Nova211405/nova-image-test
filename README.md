@@ -96,4 +96,6 @@ info.novacoin21@gmail.com
 ---
 
 This repository provides public project information, official links, token contract details, and logo registry references for the NOVA (NVA) project.
+
+## Official Project Documentation
 [NOVA — Official Project Overview](PROJECT-OVERVIEW.md)
